@@ -1,10 +1,18 @@
-import { NavLink, Link } from 'react-router';
+import { NavLink, Link, useNavigate } from 'react-router';
 import logo from '../assets/images/logo-faminas-white.png';
+import Button from '../components/ui/Button.jsx';
 import { navigation, routes } from '../constants/routes.js';
-import { usePreviewProfile } from '../hooks/usePreviewProfile.js';
+import { useAuth } from '../hooks/useAuth.js';
 
 export default function Sidebar({ onNavigate }) {
-  const { profile } = usePreviewProfile();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    onNavigate?.();
+    navigate(routes.login);
+  }
 
   return (
     <aside className="sidebar" id="main-menu">
@@ -33,12 +41,12 @@ export default function Sidebar({ onNavigate }) {
       </nav>
       <div className="sidebar__footer">
         <div>
-          <strong>{profile}</strong>
-          <span>Perfil de demonstração</span>
+          <strong>{user?.nome ?? 'Usuário'}</strong>
+          <span>{user?.papel ?? 'Sem perfil'}</span>
         </div>
-        <Link to={routes.login} onClick={onNavigate}>
-          Voltar ao início
-        </Link>
+        <Button variant="secondary" onClick={handleLogout}>
+          Sair
+        </Button>
       </div>
     </aside>
   );

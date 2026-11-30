@@ -1,10 +1,14 @@
 export class ApiError extends Error {
   constructor(status, data) {
-    super(
-      typeof data?.message === 'string'
-        ? data.message
-        : `A requisição falhou (HTTP ${status}).`,
-    );
+    const message =
+      typeof data?.mensagem === 'string'
+        ? data.mensagem
+        : typeof data?.erro === 'string'
+          ? data.erro
+          : typeof data?.message === 'string'
+            ? data.message
+            : `A requisição falhou (HTTP ${status}).`;
+    super(message);
     this.name = 'ApiError';
     this.status = status;
     this.data = data;

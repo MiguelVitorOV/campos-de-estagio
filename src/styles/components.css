@@ -100,7 +100,8 @@
   font-weight: 600;
 }
 .field input,
-.field select {
+.field select,
+.field textarea {
   width: 100%;
   min-height: 40px;
   padding: 8px 11px;
@@ -108,9 +109,17 @@
   color: var(--color-text);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
+  font-family: inherit;
+  font-size: 13px;
+}
+.field textarea {
+  min-height: 120px;
+  resize: vertical;
+  font-family: var(--font-mono);
 }
 .field input:disabled,
-.field select:disabled {
+.field select:disabled,
+.field textarea:disabled {
   cursor: not-allowed;
   color: var(--color-muted);
   opacity: 0.8;
@@ -139,6 +148,53 @@
 .notice--warning {
   background: #fbf1dd;
   border-color: #eeddb8;
+}
+.notice--error {
+  background: #fdecec;
+  border-color: #f5c2c2;
+  color: #842029;
+}
+.notice--success {
+  background: #eaf7ef;
+  border-color: #b7e2c8;
+  color: #14532d;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid var(--color-border);
+  background: #f3f4f7;
+}
+.status-pill--ideal {
+  background: #eaf7ef;
+  border-color: #b7e2c8;
+  color: #14532d;
+}
+.status-pill--aceitavel {
+  background: #fbf1dd;
+  border-color: #eeddb8;
+  color: #7c4a03;
+}
+.status-pill--inaceitavel {
+  background: #fdecec;
+  border-color: #f5c2c2;
+  color: #842029;
 }
 .badge {
   display: inline-block;

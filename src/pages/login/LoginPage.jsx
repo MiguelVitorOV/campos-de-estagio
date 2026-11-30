@@ -1,14 +1,38 @@
-import { useNavigate } from 'react-router';
+import { useState } from 'react';
+import { Navigate, useNavigate } from 'react-router';
 import logo from '../../assets/images/logo-faminas-white.png';
 import Button from '../../components/ui/Button.jsx';
 import { Field } from '../../components/ui/Field.jsx';
-import { profiles } from '../../constants/preview.js';
+import Notice from '../../components/ui/Notice.jsx';
 import { routes } from '../../constants/routes.js';
-import { usePreviewProfile } from '../../hooks/usePreviewProfile.js';
+import { useAuth } from '../../hooks/useAuth.js';
+import { extractErrorMessage } from '../../utils/formatters.js';
 
 export default function LoginPage() {
-  const { profile, setProfile } = usePreviewProfile();
+  const { isAuthenticated, login } = useAuth();
   const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [senha, setSenha] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  if (isAuthenticated) {
+    return <Navigate to={routes.painel} replace />;
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      await login(email.trim(), senha);
+      navigate(routes.painel);
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <main className="login-page">
@@ -19,58 +43,49 @@ export default function LoginPage() {
           <h1>Gestão de Campos de Estágio</h1>
           <p>
             Cadastro de campos e consultórios, alunos e alocações, faixas de
-            ocupação e importação em lote. Preceptores, contratos, painel e
-            simulação são funcionalidades extras, de escolha do grupo.
+            ocupação e importação em lote, além de preceptores e avaliações.
           </p>
           <div className="inline-actions">
             <span className="badge">Contrato comum</span>
-            <span className="badge">Extras opcionais</span>
+            <span className="badge">Extras X1 &amp; X2</span>
           </div>
         </div>
-        <small>Desenvolvimento de APIs · Base para os projetos da turma</small>
+        <small>Desenvolvimento de APIs · Integração API + Frontend</small>
       </section>
       <section className="login-panel" aria-labelledby="login-title">
-        <div className="login-form stack">
+        <form className="login-form stack" onSubmit={handleSubmit}>
           <div>
             <h2 id="login-title">Entrar na Plataforma</h2>
-            <p className="muted">Conheça as telas do projeto.</p>
+            <p className="muted">
+              Autentique-se com seu usuário cadastrado na API.
+            </p>
           </div>
+          {error && <Notice tone="error">{error}</Notice>}
           <Field
             label="E-mail institucional"
             type="email"
-            placeholder="nome@exemplo.com"
-            disabled
+            placeholder="admin@estagio.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            required
           />
           <Field
             label="Senha"
             type="password"
-            placeholder="Disponível após a integração"
-            disabled
+            placeholder="••••••••"
+            value={senha}
+            onChange={(event) => setSenha(event.target.value)}
+            required
           />
-          <fieldset className="profile-picker">
-            <legend>Perfil de acesso</legend>
-            <div className="profile-picker__options">
-              {profiles.map((item) => (
-                <Button
-                  key={item}
-                  variant="secondary"
-                  aria-pressed={profile === item}
-                  onClick={() => setProfile(item)}
-                >
-                  {item}
-                </Button>
-              ))}
-            </div>
-          </fieldset>
-          <Button onClick={() => navigate(routes.painel)}>
-            Explorar a prévia
+          <Button type="submit" disabled={loading}>
+            {loading ? 'Entrando...' : 'Entrar'}
           </Button>
           <p className="login-note">
-            Modo de demonstração, sem autenticação. O perfil selecionado apenas
-            identifica a navegação; todas as telas ficam acessíveis. Na API, o
-            ADMIN pode tudo e a CONSULTA só lê.
+            Perfis padrão de teste: <code>admin@estagio.com</code> (ADMIN) ou{' '}
+            <code>consulta@estagio.com</code> (CONSULTA). Na API, o ADMIN pode
+            tudo e a CONSULTA só lê.
           </p>
-        </div>
+        </form>
       </section>
     </main>
   );
